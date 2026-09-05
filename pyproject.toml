@@ -1,0 +1,10 @@
+[project]
+name = "csvslice-cli"
+version = "0.1.0"
+description = "Filter CSV rows by equality predicates and project columns."
+requires-python = ">=3.10"
+authors = [{ name = "Caleb Foster" }]
+license = { text = "MIT" }
+
+[project.scripts]
+csvslice = "csvslice:main"
