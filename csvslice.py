@@ -117,6 +117,13 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def resolve_columns(args: argparse.Namespace, fieldnames: Sequence[str]) -> list[str]:
+    """Pick the projection list and verify it against the header once."""
+    columns = parse_columns(args.columns) if args.columns else list(fieldnames)
+    check_columns(fieldnames, columns)
+    return columns
+
+
 def run(
     argv: Sequence[str] | None = None,
     stdin: TextIO | None = None,
@@ -135,8 +142,7 @@ def run(
         else:
             with Path(args.source).open(newline="", encoding="utf-8") as handle:
                 fieldnames, rows = read_table(handle)
-        columns = parse_columns(args.columns) if args.columns else list(fieldnames)
-        check_columns(fieldnames, columns)
+        columns = resolve_columns(args, fieldnames)
         if predicate is not None:
             check_columns(fieldnames, [predicate.column])
         write_table(stdout, columns, select(rows, predicate, columns))
